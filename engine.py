@@ -2000,6 +2000,67 @@ def prepare(
     return final
 
 
+_FORMS_DEF = re.compile(r"def pbExtractFormsData\b.*?^end\s*$", re.M | re.S)
+_FORMS_SAFE = '''def pbExtractFormsData
+	return unless File.exist?("formExtractor.rb")
+	code = File.open("formExtractor.rb", "r") { |file| file.read }
+	begin
+		eval(code, nil, "formExtractor.rb")
+	rescue Exception
+		echoln "AN ERROR OCCURRED! #{$!.message}"
+	end
+end'''
+
+
+def soften_xenoverse_fonts(info: GameInfo, dest: Path, log: Optional[Log] = None) -> None:
+    """Il menu chiede Kimberley Bl. Il ttf omonimo si chiama KimberleyBlack: il testo non esce."""
+    path = dest / "Data" / "Scripts" / "119_PScreen_Load.rb"
+    if not path.is_file():
+        return
+    text = path.read_text(encoding="utf-8", errors="replace")
+    original = text
+    text = text.replace(
+        '$MKXP ? "Kimberley" : "Kimberley Bl"',
+        '"Kimberley Bl"',
+    )
+    needle = "src = pbResolveFont(Filenames[i])"
+    if "kimberley bl.otf" not in text and needle in text:
+        text = text.replace(
+            "for i in 0...Filenames.size",
+            "for i in 0...(Filenames + ['kimberley bl.otf']).size",
+            1,
+        )
+        text = text.replace(
+            needle,
+            "src = pbResolveFont((Filenames + ['kimberley bl.otf'])[i])",
+            1,
+        )
+    if text == original:
+        return
+    path.write_text(text, encoding="utf-8")
+    _log(log, "     Xenoverse: il menu usa Kimberley Bl, il font che ha davvero quel nome.")
+
+
+def soften_xenoverse_forms(info: GameInfo, dest: Path, log: Optional[Log] = None) -> None:
+    """La specie 721 non ha un nome in PBSpecies: l'estrazione forme chiude il gioco."""
+    slug = (info.slug or "").lower()
+    title = (info.title or "").lower()
+    if "xenoverse" not in slug and "xenoverse" not in title:
+        return
+    path = dest / "Data" / "Scripts" / "245_MultipleForms.rb"
+    if not path.is_file():
+        return
+    text = path.read_text(encoding="utf-8", errors="replace")
+    if 'return unless File.exist?("formExtractor.rb")' in text:
+        return
+    new, count = _FORMS_DEF.subn(_FORMS_SAFE, text, count=1)
+    if count != 1:
+        _log(log, "     Xenoverse: pbExtractFormsData non trovato, la scheda resta com'è.")
+        return
+    path.write_text(new, encoding="utf-8")
+    _log(log, "     Xenoverse: l'estrazione forme non chiude più il gioco se manca la specie 721.")
+
+
 def _fill_game(
     info, release, dest, mode, log, loose, exclude, banned, present,
     scala, proporzioni, lingua="en", progress=None,
@@ -2064,6 +2125,8 @@ def _fill_game(
                 copy_tree(origin, dest / item, log)
     if unknown:
         _log(log, "     Unexpected folders, copied loose: " + ", ".join(unknown))
+    soften_xenoverse_forms(info, dest, log)
+    soften_xenoverse_fonts(info, dest, log)
 
     _tick(progress, 88, "progress_engine")
     _log(log, "3/4 Container key and engine")
