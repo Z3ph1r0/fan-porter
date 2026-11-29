@@ -11,7 +11,8 @@
   var attesa = document.getElementById("attesa");
   var sec = document.getElementById("sec");
   if (!dl) return;
-  var url = (cfg.locker && cfg.locker.trim()) || cfg.fileZip || "#";
+  var locker = (cfg.locker || "").trim();
+  var url = (locker && locker.indexOf("PASTE_") !== 0) ? locker : (cfg.fileZip || "#");
   dl.setAttribute("href", url);
   var n = 8;
   var t = setInterval(function () {

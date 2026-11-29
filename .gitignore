@@ -30,3 +30,4 @@ prod.keys
 
 # Zip del sito, troppo grosso per git: va sullo spazio hosting.
 sito/file/*.zip
+sito/_cattura.py

@@ -1,29 +1,31 @@
 # Fan D Porter
 
-Sono Zephiro.
+I'm Zephiro.
 
-Fan D Porter è un porter per Windows. Ci metti un fan game per PC (RPG Maker XP / Pokémon Essentials) e ti preparo una cartella da copiare sulla SD e aprire dall'homebrew di una Switch con Atmosphere. Niente emulazione Android, niente altri giri: `sdmc:/switch/<slug>/` e via, tenendo R su un gioco installato.
+Fan D Porter is a Windows porter. You drop in a PC fan game (RPG Maker XP / Pokémon Essentials) and I build a folder you copy to the SD card and launch from Atmosphere homebrew. No Android emulation, no extra steps: `sdmc:/switch/<slug>/`, hold R on an installed title.
 
-L'ho provato su diversi titoli. Pokémon Z l'ho portato in fondo; sugli altri ho fatto circa un'ora ciascuno. Partono e si giocano, ma il progetto è ancora embrionale. Se ti ci metti, puoi farlo crescere molto più di così.
+I've tried several games. Pokémon Z I played through. The others I ran for about an hour each. They boot and they play, but this is still early. If you pick it up, you can take it much further.
 
-L'ho sviluppato interamente in vibe coding. Ci ho messo anima e corpo a testare i giochi e a sistemare i buchi che uscivano sulla console.
+I built it entirely with vibe coding. I put everything I had into testing the games and fixing what broke on the console.
 
-Questa è la versione **1.0**. L'uso è gratuito: se lo usi, lo modifichi o lo condividi, citami. Le condizioni sono in `LICENZA.txt`.
+This is version **1.0**. Use is free: if you use it, change it, or share it, credit me. Terms are in `LICENZA.txt`.
 
-Scarica lo zip della [release](https://github.com/Z3ph1r0/fan-porter/releases/latest), non il codice di questo repository. Estrailo tutto e avvia `Fan D Porter.exe`. Accanto all'exe deve esserci Python: se apri solo il codice da GitHub, manca, e il programma te lo dice.
+Download the zip from the [release](https://github.com/Z3ph1r0/fan-porter/releases/latest), not this repository's source tree. Extract everything and run `Fan D Porter.exe`. Python has to sit next to the exe. If you only clone the code from GitHub, it is missing, and the program will tell you.
 
-Il motore sulla console non l'ho scritto io. È [rgss-switch](https://github.com/randygil/rgss-switch) 0.2.4 di randygil, GPL-2.0+ (`LICENZA-MOTORE.txt`), sopra mkxp-z e CRuby. Non lo ricompilo. Scarico lo zip che ha pubblicato lui, poi ci metto gli shim Ruby e un profilo per gioco.
+The console engine is not mine. It is [rgss-switch](https://github.com/randygil/rgss-switch) 0.2.4 by randygil, GPL-2.0+ (`LICENZA-MOTORE.txt`), on mkxp-z and CRuby. I do not recompile it. I download his zip, then I add Ruby shims and a profile per game.
 
-I fan game non stanno in questo repository. Restano dei loro autori. Non sono di Nintendo né di The Pokémon Company.
+Fan games are not in this repo. They stay with their authors. They are not Nintendo's and not The Pokémon Company's.
 
-Un aggiornamento sostituisce i file del programma con `fdp-aggiornamento.zip`. Python, il motore, i giochi e le impostazioni restano dove sono. Il numero di build è `versione.txt`.
+An update replaces the program files with `fdp-aggiornamento.zip`. Python, the engine, your games and your settings stay put. The build id is `versione.txt`.
 
-Quali giochi ho visto partire, e come se ne aggiunge uno, sta in [GIOCHI.md](GIOCHI.md).
+The app can switch between English and Italiano. Public pages are English.
 
-## Se vuoi metterci le mani
+Which games I actually launched, and how to add one, is in [GIOCHI.md](GIOCHI.md).
 
-Il programma è Python e tkinter. I file da leggere sono `app.py`, `ui.py`, `i18n.py`, `engine.py`, `icona.py`, `splash.py`, `runtime/` e `profili/`.
+## If you want to hack on it
 
-`runtime/nx-porter.rb` è lo shim che finisce per ultimo in `lib/`. `runtime/nx-ruby18.rb` entra solo per i giochi Ruby 1.8.
+The program is Python and tkinter. Start with `app.py`, `ui.py`, `i18n.py`, `engine.py`, `icona.py`, `splash.py`, `runtime/` and `profili/`.
 
-`Lib/`, `python.exe` e `pythonw.exe` accanto a questi file sono il runtime con cui parte l'exe. Non sono il progetto. `LICENSE.txt` è la licenza di quel Python, non di Fan D Porter. Nel repository pubblico non vanno i fan game, non vanno le chiavi della console (`prod.keys`, `.switch`) e non va il motore ricompilato: si scarica la release 0.2.4 di randygil. Il `.gitignore` tiene fuori quel runtime.
+`runtime/nx-porter.rb` is the last shim copied into `lib/`. `runtime/nx-ruby18.rb` loads only for Ruby 1.8 games.
+
+`Lib/`, `python.exe` and `pythonw.exe` next to these files are the runtime that starts the exe. They are not the project. `LICENSE.txt` is that Python's license, not Fan D Porter's. Do not put fan games, console keys (`prod.keys`, `.switch`) or a rebuilt engine in the public repo: download randygil's 0.2.4 release. `.gitignore` keeps that runtime out.

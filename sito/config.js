@@ -1,14 +1,13 @@
-/* Imposta questi tre valori. Non serve toccare il resto del sito. */
+/* Set these. Leave the rest of the site alone. */
 window.FDP = {
   versione: "1.0",
-  /* Zip sul TUO spazio (cartella file/ o un link Cloudflare R2 / Netlify). Non GitHub. */
+  /* Direct zip on YOUR host (file/ folder, R2, Netlify). Not GitHub. */
   fileZip: "file/Fan-Porter-1.0-windows.zip",
   /*
-    Guadagno dal download:
-    - lascia locker vuoto = download diretto dal tuo hosting (metti AdSense sotto)
-    - oppure incolla qui il link LootLabs / Work.ink / Linkvertise che avvolge lo zip
+    Ad locker (this is the public download):
+    Paste your LootLabs / Work.ink / Linkvertise URL here.
+    The Download button opens that page first, then the zip.
   */
-  locker: "",
-  /* Esempio: "ca-pub-xxxxxxxxxxxxxxxx" dopo l'approvazione AdSense */
+  locker: "PASTE_YOUR_LOOTLABS_OR_WORKINK_URL",
   adsenseClient: "",
 };

@@ -57,7 +57,7 @@ def report_crash(text: str) -> None:
         window.withdraw()
         messagebox.showerror(
             "Fan Porter",
-            "Fan Porter non e' partito.\nIl dettaglio e' in errore.txt, accanto al programma e in:\n" + str(folder),
+            "Fan Porter could not start.\nThe detail is in errore.txt, next to the program and in:\n" + str(folder),
         )
         window.destroy()
     except Exception:

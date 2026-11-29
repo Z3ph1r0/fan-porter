@@ -1,23 +1,25 @@
-Fan D Porter 1.0 per Windows
+Fan D Porter 1.0 for Windows
 
-Sono Zephiro. L'uso è gratuito: se lo usi o lo condividi, citami.
-Il motore di gioco è rgss-switch di randygil, non l'ho scritto io.
+I'm Zephiro. Use is free: if you use it or share it, credit me.
+The game engine is rgss-switch by randygil. I did not write it.
 
-1) Estrai TUTTO lo zip in una cartella (non aprire l'exe da dentro lo zip).
-2) Doppio clic su "Fan D Porter.exe".
-3) Trascina dentro la cartella del fan game.
+1) Extract the WHOLE zip into a folder (do not run the exe from inside the zip).
+2) Double-click "Fan D Porter.exe".
+3) Drop the fan game folder in.
 
-Se hai scaricato il codice da GitHub e non questo zip, l'exe non trova Python.
-Scarica lo zip della release, estrailo tutto e avvia l'exe da quella cartella.
+If you downloaded the GitHub source instead of this zip, the exe will not find Python.
+Download the release zip, extract everything, and run the exe from that folder.
 
-Se la finestra non compare:
-- doppio clic su "Se non parte.bat" e leggi il messaggio (viene salvato anche in avvio-log.txt)
-- se compare un avviso d'errore, il testo e' salvato in errore.txt
-- se Windows blocca l'exe (SmartScreen): "Ulteriori informazioni" > "Esegui comunque"
-  oppure clic destro sullo zip > Proprieta' > "Sblocca" PRIMA di estrarlo.
+The first time, if no language is saved, pick English or Italiano. You can change it later in the window.
 
-Il motore (cartella "motore") e' facoltativo: se manca, l'app lo scarica la prima volta.
+If the window does not appear:
+- double-click "Se non parte.bat" and read the message (also saved in avvio-log.txt)
+- if an error box appears, the text is in errore.txt
+- if Windows blocks the exe (SmartScreen): "More info" > "Run anyway"
+  or right-click the zip > Properties > "Unblock" BEFORE extracting.
 
-Quali giochi ho visto partire, e come se ne aggiunge uno, sta su GitHub in GIOCHI.md.
+The engine folder ("motore") is optional: if it is missing, the app downloads it on first run.
 
-In gioco i titoli leggeri stanno a 40 fps. Quelli pesanti (Rejuvenation, Xenoverse, Reborn, Uranium) restano senza tetto. Dal menu del gioco si può ancora scegliere 40, 45 o 30. Il blur di movimento compare solo con un tetto già attivo.
+Which games I have seen boot, and how to add one, is on GitHub in GIOCHI.md.
+
+In-game, light titles sit at 40 fps. Heavy ones (Rejuvenation, Xenoverse, Reborn, Uranium) stay uncapped. From the in-game menu you can still pick 40, 45 or 30. Motion blur only shows when a cap is already on.

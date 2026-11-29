@@ -1,42 +1,42 @@
-# Giochi
+# Games
 
-Sono Zephiro. Qui segno quello che ho acceso io sulla Switch, non una lista di marketing.
+I'm Zephiro. This is what I launched on my Switch, not a marketing list.
 
-A novembre 2026 ho esportato di nuovo i titoli che avevo già in mano e li ho aperti dall'homebrew. **Tutti quelli sotto partono.** Pokémon Z l'ho giocato per intero: per me è al 100%. Sugli altri ho fatto circa un'ora ciascuno.
+In November 2026 I exported the titles I already had and opened them from homebrew. **Everything below boots.** Pokémon Z I played through: for me it is 100%. The others I ran for about an hour each.
 
-Il ritmo è 40 fps sui giochi leggeri: a 60 vanno troppo forti. Rejuvenation e Xenoverse sono pesanti, li lascio senza tetto.
+Light games are capped at 40 fps: at 60 they run too fast. Rejuvenation and Xenoverse are heavy, so I leave the cap off.
 
-## Li ho accesi io
+## I launched these
 
 - Nova
 - Relict
 - Reminiscencia
 - Pokémon GS Vitro
-- Pokémon Z (giocato in fondo)
+- Pokémon Z (played through)
 - Realidea System
 - Pokémon Añil
-- Pokémon Rejuvenation (parte, è pesante: ritmo libero)
+- Pokémon Rejuvenation (boots, heavy: uncapped)
 - Pokémon Ópalo
-- Pokémon Xenoverse (parte, è pesante: ritmo libero)
+- Pokémon Xenoverse (boots, heavy: uncapped)
 
-Il profilo, da una cartella vergine del PC, deve darti la stessa uscita. Se un export Ruby 1.8 non parte, di solito manca `lib/nx-ruby18.rb` aggiornato (Realidea, Z, Vitro, Ópalo, Xenoverse).
+A virgin PC folder plus the profile should give the same output. If a Ruby 1.8 export does not start, `lib/nx-ruby18.rb` is usually stale (Realidea, Z, Vitro, Ópalo, Xenoverse).
 
-## Profili del motore, non li ho controllati io
+## Engine profiles I have not checked myself
 
-Pokémon Reborn, Iberia, Titan e Vanguard arrivano dalle note sull'emulatore dell'autore del motore, settembre 2026. Reborn non è Rejuvenation. Uranium parte e si ferma prima della prima mappa giocabile. Sono piste, non una promessa mia.
+Pokémon Reborn, Iberia, Titan and Vanguard come from the engine author's emulator notes, September 2026. Reborn is not Rejuvenation. Uranium starts and dies before a playable map. Those are leads, not a promise from me.
 
-Reborn e Uranium sono pesanti: ritmo libero. Iberia, Titan e Vanguard restano a 40 finché non so come girano.
+Reborn and Uranium are heavy: uncapped. Iberia, Titan and Vanguard stay at 40 until I know how they feel.
 
-## Aggiungere un gioco
+## Adding a game
 
-Copio `profili/esempio/` in `profili/<slug>/` e cambio `perfil.json`:
+I copy `profili/esempio/` to `profili/<slug>/` and edit `perfil.json`:
 
-- `slug` è il nome della cartella sulla SD.
-- `detectar.titulo` è la regex sul titolo di Game.ini. Un file in comune non basta: Rejuvenation e Reborn condividono `ScriptLoader.rb` e sono due profili. Reborn ha `^Pokemon Reborn$`.
-- `motor` è `ruby31` o `ruby18`.
-- `ritmo` è `40` per un gioco leggero, `libero` per uno che già sta intorno ai 30 fps. `libero` non lo rallenta. In gioco il menu può ancora passare a 40, 45 o 30.
-- `mkxp` è lo schermo. `shims`, `preload`, `sueltos`, `excluir` dicono cosa copiare e cosa lasciare fuori dallo zip.
+- `slug` is the folder name on the SD.
+- `detectar.titulo` is the regex on Game.ini's title. A shared file is not enough: Rejuvenation and Reborn both ship `ScriptLoader.rb` and need two profiles. Reborn is `^Pokemon Reborn$`.
+- `motor` is `ruby31` or `ruby18`.
+- `ritmo` is `40` for a light game, `libero` for one that already sits around 30 fps. `libero` does not slow it down. In-game the menu can still switch to 40, 45 or 30.
+- `mkxp` is the screen. `shims`, `preload`, `sueltos`, `excluir` say what to copy and what to leave out of the zip.
 
-Se nella stessa cartella ci sono una DLL Ruby 3 e `RGSS102`, la stima della famiglia sbaglierebbe. Allora aggiungo una riga in `INPUT_PROFILES`, dentro `engine.py`, con `family` e `tasti`. Realidea ha la DLL Ruby 3 ma gli script sono 1.8: la riga forza `ruby18`. Reminiscencia ha anche `RGSS102` ma gli script sono Ruby 3: la riga forza `ruby31`.
+If the same folder has a Ruby 3 DLL and `RGSS102`, family detection would guess wrong. Then I add a row in `INPUT_PROFILES` inside `engine.py`, with `family` and `tasti`. Realidea has a Ruby 3 DLL but 1.8 scripts: the row forces `ruby18`. Reminiscencia also has `RGSS102` but Ruby 3 scripts: the row forces `ruby31`.
 
-Poi preparo la scheda e la provo sulla Switch. Finché non l'ho accesa io, non la metto nella lista sopra.
+Then I prepare the card and try it on the Switch. Until I have launched it myself, it stays off the list above.
