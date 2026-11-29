@@ -229,7 +229,16 @@ module NXFuente
     hechos = 0
     begin
       src = codigo.dup.force_encoding("UTF-8")
-      src, hechos = bucle(limpio(nombre), src)
+      # Ruby 3 non accetta @@ al livello del file. Xenoverse, nel ramo $MKXP
+      # di 004_Win32API.rb, scrive @@RGSSWINDOW fuori da ogni classe e lo script
+      # muore prima del titolo.
+      if src.include?("@@RGSSWINDOW")
+        src = src.gsub("@@RGSSWINDOW", "$nx_RGSSWINDOW")
+        hechos += 1
+        NX.log("[fuente] #{nombre}: @@RGSSWINDOW al livello del file, diventa una globale")
+      end
+      src, n = bucle(limpio(nombre), src)
+      hechos += n
     rescue Exception => e
       # Cualquier cosa que no sea un SyntaxError esperado: se devuelve lo que
       # haya y se deja constancia. El motor evaluaria el original de todos
@@ -350,6 +359,61 @@ NX.log("[nx] NXFuente.transforma listo (sintaxis de Ruby 1.8 guiada por el compi
 # Nova y Reminiscence cargan .rb sueltos con eval desde Main, que ya es el
 # nivel principal: ahi el binding correcto es el de quien llama, sin nadie
 # en medio.
+#
+# Esos .rb sueltos no pasan por NXFuente. Xenoverse hace eval del texto de
+# 004_Win32API.rb, y la linea @@RGSSWINDOW esta fuera de una clase: Ruby 3
+# cierra el juego. Se reescribe el texto al leerlo, antes del eval.
+module NXSuelto
+  def self.arregla(data)
+    return data unless data.is_a?(String)
+    if data.include?("@@RGSSWINDOW")
+      NX.log("[1.8] @@RGSSWINDOW letto da un .rb sciolto, diventa una globale")
+      data = data.gsub("@@RGSSWINDOW", "$nx_RGSSWINDOW")
+    end
+    # Ruby 1.8 accetta begin/else senza rescue. Ruby 3 no: Xenoverse si chiude
+    # su 700_OnlineBattles.rb. Quel else gira solo se non c'è un'eccezione,
+    # quindi il suo corpo può stare subito dopo, dentro il begin.
+    ago = "        else\r\n          print ProtocolError.new"
+    ora = "          print ProtocolError.new"
+    if data.include?(ago) || data.include?(ago.gsub("\r\n", "\n"))
+      NX.log("[1.8] else senza rescue in un .rb sciolto, lo tolgo")
+      data = data.gsub(ago, ora).gsub(ago.gsub("\r\n", "\n"), ora)
+    end
+    # La specie 721 non ha una costante: l'estrazione delle forme la lancia
+    # e chiude la partita. Quel metodo deve solo scriverlo e continuare.
+    if data.include?("def pbExtractFormsData") && data.include?("raise_traceback_error")
+      NX.log("[1.8] l'estrazione delle forme non chiude piu il gioco")
+      data = data.sub("raise_traceback_error", "echoln $!.message")
+    end
+    # 198_PokéWES.rb e la copia 198_Pok_WES.rb vengono valutati tutti e due.
+    # initialize è privato: method_defined? non lo vede, quindi il secondo
+    # alias punta al metodo appena definito e PokeBattle_Trainer.new, dopo
+    # Weedle, va in stack overflow. L'originale si conserva una volta sola.
+    alias_wes = "alias :initialize_wes :initialize"
+    if data.include?(alias_wes) && !data.include?("$nx_wes_original")
+      NX.log("[1.8] initialize del Pokewes non si richiama da solo")
+      data = data.sub(alias_wes, "$nx_wes_original = instance_method(:initialize) unless defined?($nx_wes_original)")
+      data = data.sub("initialize_wes(name,trainertype)", "$nx_wes_original.bind(self).call(name,trainertype)")
+    end
+    data
+  end
+end
+
+class IO
+  alias_method :nx_read_original, :read
+  def read(*args)
+    data = nx_read_original(*args)
+    return data if args[0].is_a?(Integer)
+    NXSuelto.arregla(data)
+  end
+end
+
+class << File
+  alias_method :nx_read_file, :read
+  def read(*args)
+    NXSuelto.arregla(nx_read_file(*args))
+  end
+end
 
 # ---------------------------------------------------------------------------
 # 2. Win32API postizo
@@ -1056,6 +1120,8 @@ if defined?(Graphics) && Graphics.respond_to?(:update)
 
       def update
         NXTexto18.revisar unless NXTexto18.hecho
+        NX18Tarde.bitmap_ausente if defined?(NX18Tarde)
+        NX18Tarde.copertina if defined?(NX18Tarde)
         nx_update_sin_texto18
       end
     end
@@ -1111,6 +1177,32 @@ end
 #   atajo de teclado que en la consola no se puede pulsar, no el dibujado del
 #   mapa. Quien pruebe Iberia debe mirar el agua y las cascadas, no el mapa.
 NX.log("[nx] nx-ruby18.rb cargado: Array#nitems, Thread.critical, Object#type, Object#id, Kernel#proc")
+# Xenoverse distingue mkxp con la globale $MKXP, quella che accende JoiPlay.
+# Il modulo MKXP del motore non basta: defined?($MKXP) resta falso, quindi dopo
+# il logo di Weedle parte Graphics.play_movie("Graphics/Movies/intro.avi") e lo
+# schermo resta nero. Con la globale il filmato si salta, entra il tileset
+# VWrap del gioco e non viene sostituito Array#count (in Ruby 3 count esiste
+# gia). Solo se c'e il titolo di Xenoverse: gli altri giochi non la leggono.
+if Dir.pwd.to_s.downcase.include?("xenoverse")
+  $MKXP = true
+  NX.log("[1.8] $MKXP acceso: dopo Weedle non parte intro.avi")
+  if defined?(Graphics)
+    Graphics.integer_scaling = false if Graphics.respond_to?(:integer_scaling=)
+    Graphics.smooth_scaling = true if Graphics.respond_to?(:smooth_scaling=)
+    if Graphics.respond_to?(:scale=)
+      class << Graphics
+        alias_method :nx_scala_piena, :scale=
+        def scale=(factor)
+          # 1x di 512x384 resta in alto a sinistra: bande a destra e sotto.
+          return if factor.to_f <= 1.01
+          nx_scala_piena(factor)
+        end
+      end
+    end
+    NX.log("[1.8] 512x384 riempie l'altezza, le bande restano solo ai lati")
+  end
+end
+NX.log("[nx] nx-ruby18 build 20261129-1612")
 # ---------------------------------------------------------------------------
 # ENV["TEMP"]: en Horizon el entorno esta vacio
 # ---------------------------------------------------------------------------
@@ -1175,10 +1267,95 @@ module NX18Tarde
     graficos
     pantalla                    # la pantalla logica, en cuanto el juego dice cual es
     misiones                    # Realidea: Missions / Favores
+    raton                       # Realidea: Mouse.getMousePos in cima a un script
+    bitmap_ausente
+    personaggio_vuoto
   rescue Exception => e
     NX.log("[1.8] FALLO del repaso tardio #{e.class}: #{e.message}")
     @hecho[:stringinput] = true
     @hecho[:cadena_each] = true
+  end
+
+  # Nuova partita Xenoverse: scelta Classica/Moderna dentro pbFadeOutIn.
+  # Deve stare in questo modulo, non in una class NX18Tarde: Ruby non
+  # riapre una class come module (TypeError, poi manca revisar).
+  def self.copertina
+    return if @copertina
+    return unless Dir.pwd.to_s.downcase.include?("xenoverse")
+    return unless Object.private_method_defined?(:pbFadeOutIn) || Object.method_defined?(:pbFadeOutIn)
+    @copertina = true
+    Object.send(:define_method, :pbFadeOutIn) do |z, &blocco|
+      col = Color.new(0, 0, 0, 0)
+      vista = Viewport.new(0, 0, Graphics.width, Graphics.height)
+      vista.z = z
+      18.times do |j|
+        col.set(0, 0, 0, j * 15)
+        vista.color = col
+        Graphics.update
+        Input.update
+      end
+      pbPushFade
+      begin
+        vista.visible = false
+        blocco.call if blocco
+      ensure
+        vista.visible = true
+        pbPopFade
+        18.times do |j|
+          col.set(0, 0, 0, (17 - j) * 15)
+          vista.color = col
+          Graphics.update
+          Input.update
+        end
+        vista.dispose
+      end
+    end
+    NX.log("[1.8] la scelta della modalita non resta sotto il nero")
+  end
+
+  # Pokémon Z chiede Graphics/Pictures/Lens/truth_circle, che nella cartella
+  # vergine non c'è. Il gioco ne fa un'eccezione e il motore chiude: resta
+  # lo schermo nero. Un bitmap vuoto tiene il gioco aperto.
+  def self.bitmap_ausente
+    dueño = if Object.private_method_defined?(:load_bitmap) || Object.method_defined?(:load_bitmap)
+              Object
+            elsif Kernel.private_method_defined?(:load_bitmap) || Kernel.method_defined?(:load_bitmap)
+              Kernel
+            end
+    return unless dueño
+    return if dueño.private_method_defined?(:nx_load_bitmap_original) || dueño.method_defined?(:nx_load_bitmap_original)
+    dueño.class_eval do
+      alias_method :nx_load_bitmap_original, :load_bitmap
+      def load_bitmap(*args)
+        nx_load_bitmap_original(*args)
+      rescue RuntimeError => e
+        raise unless e.message.to_s.include?("Failed to load the bitmap")
+        unless NX18Tarde.instance_variable_get(:@bitmap_log)
+          NX18Tarde.instance_variable_set(:@bitmap_log, true)
+          NX.log("[1.8] bitmap assente, seguo senza: #{args[0]}")
+        end
+        Bitmap.new(32, 32)
+      end
+    end
+    NX.log("[1.8] un bitmap mancante non chiude più il gioco")
+  end
+
+  # Il salvataggio c'è. Sul caricamento il personaggio non ha il file e
+  # .bitmap è nil: width chiude il gioco prima che il salvataggio si apra.
+  def self.personaggio_vuoto
+    return if @personaggio
+    return unless defined?(TrainerWalkingCharSprite)
+    @personaggio = true
+    TrainerWalkingCharSprite.class_eval do
+      alias_method :nx_init_char, :initialize
+      def initialize(*args)
+        nx_init_char(*args)
+        self.bitmap = Bitmap.new(32, 32) if bitmap.nil?
+      rescue Exception
+        self.bitmap = Bitmap.new(32, 32) if respond_to?(:bitmap=)
+      end
+    end
+    NX.log("[1.8] un personaggio senza grafica non chiude il caricamento")
   end
 
   def self.aviso(clave, texto)
@@ -1395,6 +1572,25 @@ module NX18Tarde
         nil
       end
     end
+    # 198_PokéWES.rb arriva come 198_Pok_WES.rb. I nomi che escono da
+    # Dir sono ASCII-8BIT: un regex UTF-8 li salta e il confronto non parte.
+    begin
+      dir, base = File.split(barras)
+      if dir && base && dir != "." && !base.empty?
+        objetivo = esqueleto(base)
+        hallados = []
+        Dir.entries(dir).each do |n|
+          next if n == "." || n == ".."
+          hallados << n if esqueleto(n) == objetivo
+        end
+        if hallados.length == 1 && hallados[0] != base
+          NX.log("[1.8] nome corretto: #{base} -> #{hallados[0]}")
+          return "#{dir}/#{hallados[0]}"
+        end
+      end
+    rescue Exception
+      nil
+    end
     file
   rescue Exception
     file
@@ -1411,12 +1607,52 @@ module NX18Tarde
   # `def load_data` en el nivel de arriba, y eso crea un método de Object, que
   # queda por delante de cualquier prepend hecho sobre Kernel. Antepuesto a
   # Object sigue en primera fila aunque el juego lo redefina después.
+  def self.esqueleto(nombre)
+    s = nombre.to_s.dup
+    s.force_encoding("ASCII-8BIT")
+    s.gsub(/[^0-9A-Za-z.]+/n, "").downcase
+  end
+
+  # La cartella dice 198_Pok_WES.rb, il file vero è 198_PokéWES.rb.
+  # Si prova ogni _ del nome con le lettere che il motore riduce a _.
+  def self.con_accento(file)
+    texto = file.to_s.tr("\\", "/")
+    dir, base = File.split(texto)
+    return [] if !base || !base.include?("_")
+    letras = ["\u00e9", "\u00e8", "\u00e0", "\u00ec", "\u00f2", "\u00f9", "\u00e1", "\u00ed", "\u00f3", "\u00fa", "\u00f1"]
+    fuera = []
+    base.chars.each_with_index do |c, i|
+      next unless c == "_"
+      letras.each do |letra|
+        copia = base.dup
+        copia[i] = letra
+        fuera << (dir == "." ? copia : "#{dir}/#{copia}")
+      end
+    end
+    fuera
+  end
+
   def self.si_falta(file)
     yield file
   rescue Errno::ENOENT => primero
     real = nombre_real(file)
-    raise primero if real.equal?(file)
-    yield real
+    if !real.equal?(file)
+      begin
+        return yield real
+      rescue Errno::ENOENT
+        nil
+      end
+    end
+    con_accento(file).each do |ruta|
+      begin
+        resultado = yield ruta
+        NX.log("[1.8] nome con accento: #{File.basename(file.to_s)} -> #{File.basename(ruta)}")
+        return resultado
+      rescue Errno::ENOENT
+        next
+      end
+    end
+    raise primero
   end
 
   module NXRutas
@@ -1835,6 +2071,9 @@ module NX18Tarde
         if @diffsizes || !@tileset || !@tileset.mega?
           return nx_getRegularTile_entero(sprite, id)
         end
+        if $game_map && $game_map.respond_to?(:tileset_name)
+          @tileset.instance_variable_set(:@nx_clave, $game_map.tileset_name)
+        end
         bitmap = NX18Tarde.trozo(@tileset, ((id - 384) & 7) * @tileSrcWidth,
                                  ((id - 384) >> 3) * @tileSrcHeight, @tileSrcWidth, @tileSrcHeight)
         sprite.bitmap = bitmap if sprite.bitmap != bitmap
@@ -1962,7 +2201,20 @@ module NX18Tarde
   BLT_NATIVO = defined?(::Bitmap) ? ::Bitmap.instance_method(:blt) : nil
 
   def self.trozo(src, x, y, w, h)
-    cache = src.instance_variable_get(:@nx_trozos) || src.instance_variable_set(:@nx_trozos, {})
+    nombre = src.instance_variable_get(:@nx_clave)
+    if nombre
+      todos = ($nx_trozos_por_nombre ||= {})
+      if !todos.key?(nombre) && todos.length >= 8
+        todos.each_key do |viejo|
+          next if viejo == nombre
+          todos.delete(viejo)
+          break
+        end
+      end
+      cache = todos[nombre] ||= {}
+    else
+      cache = src.instance_variable_get(:@nx_trozos) || src.instance_variable_set(:@nx_trozos, {})
+    end
     clave = (((y << 16) | x) << 24) | (w << 12) | h
     b = cache[clave]
     return b if b && !b.disposed?
@@ -1974,12 +2226,18 @@ module NX18Tarde
   module BltMega
     def blt(x, y, src, rect, opacity = 255)
       return super unless src.mega?
+      if src.instance_variable_get(:@nx_clave).nil? && $game_map && $game_map.respond_to?(:tileset_name)
+        src.instance_variable_set(:@nx_clave, $game_map.tileset_name)
+      end
       t = NX18Tarde.trozo(src, rect.x, rect.y, rect.width, rect.height)
       super(x, y, t, t.rect, opacity)
     end
 
     def stretch_blt(dest, src, rect, opacity = 255)
       return super unless src.mega?
+      if src.instance_variable_get(:@nx_clave).nil? && $game_map && $game_map.respond_to?(:tileset_name)
+        src.instance_variable_set(:@nx_clave, $game_map.tileset_name)
+      end
       t = NX18Tarde.trozo(src, rect.x, rect.y, rect.width, rect.height)
       super(dest, t, t.rect, opacity)
     end
@@ -2159,6 +2417,25 @@ module NX18Tarde
     @hecho[:misiones] = true
     NX.log("[1.8] FALLO Missions: #{e.class}: #{e.message}") if defined?(NX)
   end
+
+  # Realidea, dopo i controlli, costruisce il mouse in cima a un altro script:
+  # Mouse.getMousePos fa screen_to_client(*getMouseGlobalPos). GetCursorPos
+  # sul postizo torna 0, quindi getMouseGlobalPos e' nil e splat da 0 argomenti.
+  # Sulla Switch non c'e' puntatore: si risponde [0, 0] e il gioco va avanti.
+  def self.raton
+    return if @hecho[:raton]
+    return unless Object.const_defined?(:Mouse)
+    m = Object.const_get(:Mouse)
+    return unless m.respond_to?(:getMousePos) || m.respond_to?(:getMouseGlobalPos)
+    m.define_singleton_method(:getMouseGlobalPos) { [0, 0] } if m.respond_to?(:getMouseGlobalPos)
+    m.define_singleton_method(:screen_to_client) { |*a| a.size >= 2 ? [a[0], a[1]] : [0, 0] } if m.respond_to?(:screen_to_client)
+    m.define_singleton_method(:getMousePos) { |*_a| [0, 0] } if m.respond_to?(:getMousePos)
+    @hecho[:raton] = true
+    NX.log("[1.8] Mouse.getMousePos non usa GetCursorPos")
+  rescue Exception => e
+    @hecho[:raton] = true
+    NX.log("[1.8] FALLO Mouse: #{e.class}: #{e.message}") if defined?(NX)
+  end
 end
 NX18Tarde.guarda_nativos
 NX18Tarde.guarda_graficos
@@ -2177,6 +2454,26 @@ module FontInstaller
     @nx_tapando = true
     define_singleton_method(:install) { |*_a| nil }
     @nx_tapando = false
+  end
+end
+
+# Pokémon Z: load_bitmap vede l'errore e chiude il gioco. Se il file non c'è,
+# Bitmap.new non alza: il gioco riceve un riquadro vuoto e continua.
+if defined?(Bitmap)
+  class Bitmap
+    alias_method :nx_init_file, :initialize
+    def initialize(*args)
+      nx_init_file(*args)
+    rescue Exception
+      raise unless args.length == 1 && args[0].is_a?(String)
+      $nx_bitmap_log ||= {}
+      ruta = args[0].to_s
+      if !$nx_bitmap_log[ruta] && $nx_bitmap_log.size < 12
+        $nx_bitmap_log[ruta] = true
+        NX.log("[1.8] bitmap assente, seguo senza: #{ruta}")
+      end
+      nx_init_file(32, 32)
+    end
   end
 end
 

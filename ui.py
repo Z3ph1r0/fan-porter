@@ -805,8 +805,8 @@ def mount(root: tk.Misc, state: dict, output_var, actions: dict) -> dict:
     OPEN_MENU = (
         ("stick", "L3+R3"),
         ("spalle", "L+R+ZL"),
-    ) + PAD + (("L3", "L3"), ("R3", "R3")) + DPAD + (("MINUS", "−"),)
-    OPEN_CODES = {code for code, _label in OPEN_MENU}
+    ) + tuple((row[0], row[1]) for row in (PAD + (("L3", "L3"), ("R3", "R3")) + DPAD + (("MINUS", "−"),)))
+    OPEN_CODES = {row[0] for row in OPEN_MENU}
     extra_row = tk.Frame(buttons_page, bg=BG)
     croce_var = tk.BooleanVar(value=False)
 

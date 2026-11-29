@@ -905,6 +905,11 @@ def compose_mkxp(
     # l'accento (Pokémon) in un file corto lo manda in crash prima di Ruby.
     config = _ascii_json(config)
     apply_grafica(config, scala, proporzioni)
+    # 512x384 con lo scalino intero a 720p resta 1x: bande a destra e sotto.
+    # Il profilo base lo dice: 1,875x riempie l'altezza senza deformare.
+    if "xenoverse" in (info.slug or "").lower():
+        config["integerScalingActive"] = False
+        config["smoothScaling"] = True
     if taken:
         _log(log, "     dal mkxp del gioco: " + ", ".join(taken))
     return json.dumps(config, ensure_ascii=True, indent=2) + "\n"
@@ -2183,6 +2188,11 @@ def _adapt_prepared_game(info: GameInfo, dest: Path, mode: str, log: Optional[Lo
         body = ruby18.read_text(encoding="utf-8", errors="replace")
         if "def self.misiones" not in body:
             raise PrepareError("nx-ruby18.rb senza la patch Missions.")
+        if re.search(r"^class NX18Tarde\b", body, re.M):
+            raise PrepareError(
+                "nx-ruby18.rb non deve dichiarare class NX18Tarde: "
+                "resta un module, altrimenti Z e Vitro non partono."
+            )
         if info.input_profile == "realidea":
             _log(log, "     Realidea Missions: A del menu pausa non apre da solo la scheda.")
     if mode == "zip" and (dest / ARCHIVE_NAME).is_file():
