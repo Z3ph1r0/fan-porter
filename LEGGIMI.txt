@@ -1,4 +1,4 @@
-Fan Porter 0.7.6 per Windows
+Fan D Porter 1.0 per Windows
 
 Sono Zephiro. L'uso è gratuito: se lo usi o lo condividi, citami.
 Il motore di gioco è rgss-switch di randygil, non l'ho scritto io.

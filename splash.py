@@ -13,7 +13,7 @@ import zlib
 from pathlib import Path
 
 PNG_LEN = 21405
-APP_VERSION = "0.7.6"
+APP_VERSION = "1.0"
 CREDIT = "made by zephiro for you"
 
 
