@@ -1,0 +1,74 @@
+:root {
+  --bg: #0c1424;
+  --card: #162640;
+  --ink: #eaf1ff;
+  --muted: #8fa3c7;
+  --line: #284878;
+  --accent: #3fa9ff;
+  --btn: #52b5ff;
+  --btn-ink: #04132e;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: Inter, Segoe UI, sans-serif;
+  background: radial-gradient(1200px 600px at 10% -10%, #1c4070 0%, var(--bg) 55%);
+  color: var(--ink);
+  line-height: 1.55;
+}
+a { color: var(--accent); }
+header, main, footer { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 0 8px;
+}
+header img { width: 56px; height: 56px; border-radius: 14px; }
+header strong { font-size: 22px; }
+header span { color: var(--muted); margin-left: auto; }
+h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.15; margin: 24px 0 12px; }
+.lede { font-size: 18px; color: var(--muted); max-width: 40rem; }
+.azioni { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 40px; }
+.btn {
+  display: inline-block;
+  background: linear-gradient(#52b5ff, #2a8ce6);
+  color: var(--btn-ink);
+  text-decoration: none;
+  font-weight: 700;
+  padding: 14px 22px;
+  border-radius: 12px;
+}
+.btn.secondario {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+.schermata {
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 60px #0008;
+}
+.griglia { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 36px 0; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+}
+.card h2 { margin: 0 0 8px; font-size: 18px; }
+footer { color: var(--muted); font-size: 14px; padding: 40px 0 48px; }
+.pub {
+  min-height: 90px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  margin: 24px 0;
+  font-size: 13px;
+}
+.attesa { font-size: 20px; margin: 20px 0; }
+.attesa[hidden] { display: none; }

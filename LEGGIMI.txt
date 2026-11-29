@@ -1,0 +1,23 @@
+Fan D Porter 1.0 per Windows
+
+Sono Zephiro. L'uso è gratuito: se lo usi o lo condividi, citami.
+Il motore di gioco è rgss-switch di randygil, non l'ho scritto io.
+
+1) Estrai TUTTO lo zip in una cartella (non aprire l'exe da dentro lo zip).
+2) Doppio clic su "Fan D Porter.exe".
+3) Trascina dentro la cartella del fan game.
+
+Se hai scaricato il codice da GitHub e non questo zip, l'exe non trova Python.
+Scarica lo zip della release, estrailo tutto e avvia l'exe da quella cartella.
+
+Se la finestra non compare:
+- doppio clic su "Se non parte.bat" e leggi il messaggio (viene salvato anche in avvio-log.txt)
+- se compare un avviso d'errore, il testo e' salvato in errore.txt
+- se Windows blocca l'exe (SmartScreen): "Ulteriori informazioni" > "Esegui comunque"
+  oppure clic destro sullo zip > Proprieta' > "Sblocca" PRIMA di estrarlo.
+
+Il motore (cartella "motore") e' facoltativo: se manca, l'app lo scarica la prima volta.
+
+Quali giochi ho visto partire, e come se ne aggiunge uno, sta su GitHub in GIOCHI.md.
+
+In gioco i titoli leggeri stanno a 40 fps. Quelli pesanti (Rejuvenation, Xenoverse, Reborn, Uranium) restano senza tetto. Dal menu del gioco si può ancora scegliere 40, 45 o 30. Il blur di movimento compare solo con un tetto già attivo.
